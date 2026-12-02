@@ -51,6 +51,34 @@ To regenerate a screen after a design change:
 swift tools/render-pages.swift "/path/to/L Home.pdf" assets/screens 3 home
 ```
 
+## Light and dark
+
+Every screen has both pages, and each carries two sampled values: the
+flat colour behind the countdown (`--cover`) and the colour its digits
+are printed in (`--ink`). The dark pages are not the light ones
+inverted, so the pairs differ per screen:
+
+| Screen | Light cover / ink | Dark cover / ink |
+|---|---|---|
+| Home | `#8DDFFF` / near-black | `#584F6D` / `#FFFFFF` |
+| Active timer, completion | `#8DDFFF` / near-black | `#5F5674` / `#FFFFFF` |
+| Settings card | `#F7F7F7` / near-black | `#B6B6B6` / `#000000` |
+| Confirmation sliver | `#507F91` / near-black | `#3B3548` / `#93909B` |
+
+The sliced glyphs serve both themes: each is used as a CSS mask filled
+with `--ink`, so the shape stays the design's and only the fill follows
+the theme. Note that a `url()` inside a custom property resolves against
+the **stylesheet**, not the document, so the glyph paths are made
+absolute in `js/app.js` — a relative one is looked for under `css/`.
+
+> The two Settings exports disagree. The dark card is the same size but
+> sits **3 units left** of the light one (light `x 216–665`, dark
+> `x 213–662`), measured on a scanline through its middle. Everything
+> inside the card moves with it; the Timer control outside does not. The
+> code follows whichever page is on screen, via `--dx` on the card's hit
+> areas and `darkDx` on its countdown. If the exports are ever
+> reconciled, delete both.
+
 ## The carousel
 
 Three exports of the selection screen, one per plant centred and

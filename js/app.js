@@ -37,7 +37,7 @@
 
   const COUNTDOWN = {
     "home-duration":     { cover: [120,  78, 330, 120], right: 436.670, baseline: 185.085, scale: 0.82469 },
-    "settings-duration": { cover: [280, 145, 330, 115], right: 593.570, baseline: 249.996, scale: 0.82375 },
+    "settings-duration": { cover: [280, 145, 330, 115], right: 593.570, baseline: 249.996, scale: 0.82375, darkDx: -3 },
     "grow-duration":     { cover: [ 90, 135, 390, 135], right: 469.354, baseline: 261.000, scale: 1.00000 },
     /* Same placement as the active timer, but the cover stops at the
        modal's left edge (x 274, measured) so only the sliver the design
@@ -55,15 +55,6 @@
       const list = await res.json();
       glyphMetrics = {};
       for (const m of list) glyphMetrics[m.glyph] = m;
-      for (const id of Object.keys(COUNTDOWN)) {
-        const host = document.getElementById(id);
-        if (!host) continue;
-        const [cx, cy, cw, ch] = COUNTDOWN[id].cover;
-        host.style.setProperty("--cx", cx);
-        host.style.setProperty("--cy", cy);
-        host.style.setProperty("--cw", cw);
-        host.style.setProperty("--ch", ch);
-      }
     } catch {
       glyphMetrics = null;   /* leave the printed value showing */
     }
@@ -78,31 +69,42 @@
     const layout = COUNTDOWN[id];
     if (!host || !layout || !glyphMetrics) return;
 
+    /* The dark Settings export sits 3 units left of the light one, so
+       the cover and the glyphs follow whichever page is on screen. */
+    const dx = (state.theme === "dark" && layout.darkDx) ? layout.darkDx : 0;
+    const coverX = layout.cover[0] + dx;
+    host.style.setProperty("--cx", coverX);
+    host.style.setProperty("--cy", layout.cover[1]);
+    host.style.setProperty("--cw", layout.cover[2]);
+    host.style.setProperty("--ch", layout.cover[3]);
+
     const chars = [...text];
     const total = chars.reduce((sum, c) => sum + advanceOf(c), 0) * layout.scale;
-    let centre = layout.right - total + advanceOf(chars[0]) * layout.scale / 2;
+    let centre = layout.right + dx - total + advanceOf(chars[0]) * layout.scale / 2;
 
     while (host.children.length > chars.length) host.lastElementChild.remove();
-    while (host.children.length < chars.length) {
-      const img = new Image();
-      img.alt = "";
-      host.appendChild(img);
-    }
+    while (host.children.length < chars.length) host.appendChild(document.createElement("span"));
 
     chars.forEach((ch, i) => {
       const m = glyphMetrics[ch];
-      const img = host.children[i];
-      if (!m || !img) return;
-      const src = GLYPH_DIR + (ch === ":" ? "digit-colon.png" : `digit-${ch}.png`);
-      if (!img.src.endsWith(src)) img.src = src;
+      const cell = host.children[i];
+      if (!m || !cell) return;
+      const file = ch === ":" ? "digit-colon.png" : `digit-${ch}.png`;
+      /* Absolute, because a url() inside a custom property resolves
+         against the stylesheet that uses it, not the document — a
+         relative path here would be looked for under css/. */
+      const glyph = `url("${new URL(GLYPH_DIR + file, document.baseURI).href}")`;
+      if (cell.style.getPropertyValue("--glyph") !== glyph) {
+        cell.style.setProperty("--glyph", glyph);
+      }
       const w = m.w * layout.scale;
       const h = m.h * layout.scale;
-      const left = centre + m.offsetX * layout.scale - w / 2 - layout.cover[0];
+      const left = centre + m.offsetX * layout.scale - w / 2 - coverX;
       const top = layout.baseline - m.ascent * layout.scale - layout.cover[1];
-      img.style.left = `calc(var(--unit) * ${left.toFixed(3)})`;
-      img.style.top = `calc(var(--unit) * ${top.toFixed(3)})`;
-      img.style.width = `calc(var(--unit) * ${w.toFixed(3)})`;
-      img.style.height = `calc(var(--unit) * ${h.toFixed(3)})`;
+      cell.style.left = `calc(var(--unit) * ${left.toFixed(3)})`;
+      cell.style.top = `calc(var(--unit) * ${top.toFixed(3)})`;
+      cell.style.width = `calc(var(--unit) * ${w.toFixed(3)})`;
+      cell.style.height = `calc(var(--unit) * ${h.toFixed(3)})`;
       if (i + 1 < chars.length) {
         centre += (advanceOf(ch) + advanceOf(chars[i + 1])) / 2 * layout.scale;
       }
@@ -121,9 +123,16 @@
   ];
 
   const SELECT_FRAME = {
-    "sunflower":    "assets/screens/select-sunflower.png",
-    "bean":         "assets/screens/select.png",
-    "babys-breath": "assets/screens/select-babys-breath.png"
+    light: {
+      "sunflower":    "assets/screens/select-sunflower.png",
+      "bean":         "assets/screens/select.png",
+      "babys-breath": "assets/screens/select-babys-breath.png"
+    },
+    dark: {
+      "sunflower":    "assets/screens/select-sunflower-dark.png",
+      "bean":         "assets/screens/select-dark.png",
+      "babys-breath": "assets/screens/select-babys-breath-dark.png"
+    }
   };
 
   const defaultState = () => ({
@@ -392,7 +401,7 @@
     };
 
     const selectScreen = document.getElementById("screen-select");
-    const frame = SELECT_FRAME[state.selectedPlant];
+    const frame = SELECT_FRAME[state.theme === "dark" ? "dark" : "light"][state.selectedPlant];
     if (selectScreen && frame) {
       const wanted = `url("${frame}")`;
       if (selectScreen.style.backgroundImage !== wanted) {
@@ -564,8 +573,11 @@
     show("done-options");
   }
 
-  /* Preloaded so rotating the carousel swaps frames without a flash. */
-  Object.values(SELECT_FRAME).forEach(src => { new Image().src = src; });
+  /* Preloaded so rotating the carousel, and switching theme, swap
+     frames without a flash. */
+  Object.values(SELECT_FRAME).forEach(set => {
+    Object.values(set).forEach(src => { new Image().src = src; });
+  });
 
   setInterval(render, 1000);
   render();
