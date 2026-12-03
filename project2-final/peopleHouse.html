@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>People House</title>
+
+    <style>
+        body {
+            margin: 0;
+        }
+
+        #people-house {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 100vh;
+            max-height: 100dvh;
+        }
+    </style>
+</head>
+<body>
+    <img id="people-house" src="People house-1.png" alt="People House" usemap="#image-map">
+
+    <map name="image-map">
+        <area shape="rect" coords="112,198,941,593"
+              href="BB1.html" alt="BB1" title="BB1">
+        <area shape="rect" coords="61,794,743,1196"
+              href="BB2.html" alt="BB2" title="BB2">
+        <area shape="rect" coords="167,1424,624,1771"
+              href="Alice1.html" alt="Alice1" title="Alice1">
+        <area shape="rect" coords="1126,204,1753,523"
+              href="WAPO.html" alt="WAPO" title="WAPO">
+        <area shape="rect" coords="1787,1433,2046,1670"
+              href="Yien.html" alt="yien" title="yien">
+        <area shape="rect" coords="2161,1448,2715,1838"
+              href="Kev.html" alt="Kev" title="Kev">
+        <area shape="rect" coords="2995,1482,3361,1868"
+              href="Alice2.html" alt="Alice2" title="Alice2">
+        <area shape="rect" coords="807,663,1084,1199"
+              href="people.html" alt="People" title="People">
+    </map>
+
+    <script>
+        const image = document.querySelector("#people-house");
+        const hotspots = [...document.querySelectorAll('map[name="image-map"] area')]
+            .map(area => ({
+                area,
+                coords: area.coords.split(",").map(Number)
+            }));
+
+        function resizeHotspots() {
+            if (!image.naturalWidth) return;
+
+            const scale = image.getBoundingClientRect().width / image.naturalWidth;
+
+            for (const { area, coords } of hotspots) {
+                area.coords = coords.map(value => Math.round(value * scale)).join(",");
+            }
+        }
+
+        image.addEventListener("load", resizeHotspots);
+        new ResizeObserver(resizeHotspots).observe(image);
+        resizeHotspots();
+    </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Andor Project</title>
+
+    <style>
+        body {
+            margin: 0;
+        }
+
+        #andor {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 100vh;
+            max-height: 100dvh;
+        }
+    </style>
+</head>
+<body>
+    <img id="andor" src="AndorProj.png" alt="Andor Project" usemap="#image-map">
+
+    <map name="image-map">
+        <area shape="rect" coords="335,1522,573,1728"
+              href="planetTest.html" alt="Planet" title="Planet">
+    </map>
+
+    <script>
+        const image = document.querySelector("#andor");
+        const hotspot = document.querySelector('map[name="image-map"] area');
+        const originalCoords = hotspot.coords.split(",").map(Number);
+
+        function resizeHotspot() {
+            if (!image.naturalWidth) return;
+
+            const scale = image.getBoundingClientRect().width / image.naturalWidth;
+            hotspot.coords = originalCoords
+                .map(value => Math.round(value * scale))
+                .join(",");
+        }
+
+        image.addEventListener("load", resizeHotspot);
+        new ResizeObserver(resizeHotspot).observe(image);
+        resizeHotspot();
+    </script>
+</body>
+</html>

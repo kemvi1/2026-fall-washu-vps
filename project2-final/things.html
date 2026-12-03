@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Things</title>
+
+    <style>
+        body {
+            margin: 0;
+        }
+
+        #things {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 100vh;
+            max-height: 100dvh;
+        }
+    </style>
+</head>
+<body>
+    <img id="things" src="Things.png" alt="Things" usemap="#image-map">
+
+    <map name="image-map">
+        <area shape="rect" coords="76,70,640,436"
+              href="map.html" alt="map" title="map">
+        <area shape="rect" coords="179,1134,524,1549"
+              href="MX4.html" alt="MX4" title="MX4">
+        <area shape="rect" coords="706,1182,1206,1716"
+              href="Journal.html" alt="Journal" title="Journal">
+        <area shape="rect" coords="1543,1673,2216,1791"
+              href="rotring.html" alt="rotring" title="rotring">
+        <area shape="rect" coords="1428,1294,2055,1610"
+              href="metal.html" alt="metal" title="metal">
+        <area shape="poly" coords="2316,1352,2834,1764,2746,1800,2300,1509"
+              href="grand.html" alt="grand" title="grand">
+        <area shape="poly" coords="3001,1437,2679,1616,2722,1652,3052,1503"
+              href="speedy.html" alt="speedy" title="speedy">
+        <area shape="rect" coords="2740,609,3174,885"
+              href="COC.html" alt="COC" title="COC">
+    </map>
+
+    <script>
+        const image = document.querySelector("#things");
+        const hotspots = [...document.querySelectorAll('map[name="image-map"] area')]
+            .map(area => ({
+                area,
+                coords: area.coords.split(",").map(Number)
+            }));
+
+        function resizeHotspots() {
+            if (!image.naturalWidth) return;
+
+            const scale = image.getBoundingClientRect().width / image.naturalWidth;
+
+            for (const { area, coords } of hotspots) {
+                area.coords = coords.map(value => Math.round(value * scale)).join(",");
+            }
+        }
+
+        image.addEventListener("load", resizeHotspots);
+        new ResizeObserver(resizeHotspots).observe(image);
+        resizeHotspots();
+    </script>
+</body>
+</html>

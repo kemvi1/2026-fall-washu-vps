@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>COC</title>
+
+    <style>
+        body {
+            margin: 0;
+        }
+
+        #coc {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 100vh;
+            max-height: 100dvh;
+        }
+    </style>
+</head>
+<body>
+    <img id="coc" src="COC.png" alt="COC" usemap="#image-map">
+
+    <map name="image-map">
+        <area shape="rect" coords="164,1671,580,1856"
+              href="things.html" alt="Things" title="Things">
+    </map>
+
+    <script>
+        const image = document.querySelector("#coc");
+        const hotspot = document.querySelector('map[name="image-map"] area');
+        const originalCoords = hotspot.coords.split(",").map(Number);
+
+        function resizeHotspot() {
+            if (!image.naturalWidth) return;
+
+            const scale = image.getBoundingClientRect().width / image.naturalWidth;
+            hotspot.coords = originalCoords
+                .map(value => Math.round(value * scale))
+                .join(",");
+        }
+
+        image.addEventListener("load", resizeHotspot);
+        new ResizeObserver(resizeHotspot).observe(image);
+        resizeHotspot();
+    </script>
+</body>
+</html>

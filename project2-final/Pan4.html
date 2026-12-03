@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pan 10</title>
+
+    <style>
+        body {
+            margin: 0;
+        }
+
+        #pan10 {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 100vh;
+            max-height: 100dvh;
+        }
+    </style>
+</head>
+<body>
+    <img id="pan10" src="Pan 10.png" alt="Pan 10" usemap="#image-map">
+
+    <map name="image-map">
+        <area shape="rect" coords="2576,173,3207,934"
+              href="Green1.html" alt="Green1" title="Green1">
+        <area shape="rect" coords="236,1061,897,1807"
+              href="Pan3.html" alt="Pan3" title="Pan3">
+        <area shape="rect" coords="115,127,788,615"
+              href="Places.html" alt="Places" title="Places">
+    </map>
+
+    <script>
+        const image = document.querySelector("#pan10");
+        const hotspots = [...document.querySelectorAll('map[name="image-map"] area')]
+            .map(area => ({
+                area,
+                coords: area.coords.split(",").map(Number)
+            }));
+
+        function resizeHotspots() {
+            if (!image.naturalWidth) return;
+
+            const scale = image.getBoundingClientRect().width / image.naturalWidth;
+
+            for (const { area, coords } of hotspots) {
+                area.coords = coords.map(value => Math.round(value * scale)).join(",");
+            }
+        }
+
+        image.addEventListener("load", resizeHotspots);
+        new ResizeObserver(resizeHotspots).observe(image);
+        resizeHotspots();
+    </script>
+</body>
+</html>

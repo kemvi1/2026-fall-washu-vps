@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>People</title>
+
+    <style>
+        body {
+            margin: 0;
+        }
+
+        #people {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 100vh;
+            max-height: 100dvh;
+        }
+    </style>
+</head>
+<body>
+    <img id="people" src="People-1.png" alt="People" usemap="#image-map">
+
+    <map name="image-map">
+        <area shape="rect" coords="70,106,603,373"
+              href="map.html" alt="Map" title="Map">
+        <area shape="rect" coords="1928,300,2843,1252"
+              href="peopleHouse.html" alt="House" title="House">
+    </map>
+
+    <script>
+        const image = document.querySelector("#people");
+        const hotspots = [...document.querySelectorAll('map[name="image-map"] area')]
+            .map(area => ({
+                area,
+                coords: area.coords.split(",").map(Number)
+            }));
+
+        function resizeHotspots() {
+            if (!image.naturalWidth) return;
+
+            const scale = image.getBoundingClientRect().width / image.naturalWidth;
+
+            for (const { area, coords } of hotspots) {
+                area.coords = coords.map(value => Math.round(value * scale)).join(",");
+            }
+        }
+
+        image.addEventListener("load", resizeHotspots);
+        new ResizeObserver(resizeHotspots).observe(image);
+        resizeHotspots();
+    </script>
+</body>
+</html>

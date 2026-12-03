@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Speedy</title>
+
+    <style>
+        body {
+            margin: 0;
+        }
+
+        #speedy {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 100vh;
+            max-height: 100dvh;
+        }
+    </style>
+</head>
+<body>
+    <img id="speedy" src="Speedy.png" alt="Speedy" usemap="#image-map">
+
+    <map name="image-map">
+        <area shape="rect" coords="46,53,272,1952" href="things.html" alt="Things">
+        <area shape="rect" coords="281,1794,3461,1943" href="things.html" alt="Things">
+        <area shape="rect" coords="3211,46,3455,1807" href="things.html" alt="Things">
+        <area shape="rect" coords="232,0,3211,219" href="things.html" alt="Things">
+    </map>
+
+    <script>
+        const image = document.querySelector("#speedy");
+        const areas = [...document.querySelectorAll('map[name="image-map"] area')];
+        const originalCoords = areas.map(area => area.coords.split(",").map(Number));
+
+        function resizeMap() {
+            if (!image.naturalWidth || !image.naturalHeight) return;
+
+            const scaleX = image.clientWidth / image.naturalWidth;
+            const scaleY = image.clientHeight / image.naturalHeight;
+
+            areas.forEach((area, index) => {
+                area.coords = originalCoords[index]
+                    .map((value, i) => Math.round(value * (i % 2 === 0 ? scaleX : scaleY)))
+                    .join(",");
+            });
+        }
+
+        image.addEventListener("load", resizeMap);
+        new ResizeObserver(resizeMap).observe(image);
+        resizeMap();
+    </script>
+</body>
+</html>

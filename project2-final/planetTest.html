@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Media Planet</title>
+
+    <style>
+        body {
+            margin: 0;
+        }
+
+        #media-planet {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 100vh;
+            max-height: 100dvh;
+        }
+    </style>
+</head>
+<body>
+    <img id="media-planet" src="Media Planet.png" alt="Media Planet" usemap="#image-map">
+
+    <map name="image-map">
+        <area shape="rect" coords="337,582,977,1695"
+              href="TFS.html" alt="TFS" title="TFS">
+        <area shape="rect" coords="2228,582,2903,1764"
+              href="Andor.html" alt="Andor" title="Andor">
+        <area shape="rect" coords="78,72,609,397"
+              href="map.html" alt="Map" title="Map">
+    </map>
+
+    <script>
+        const image = document.querySelector("#media-planet");
+        const hotspots = [...document.querySelectorAll('map[name="image-map"] area')]
+            .map(area => ({
+                area,
+                coords: area.coords.split(",").map(Number)
+            }));
+
+        function resizeHotspots() {
+            if (!image.naturalWidth) return;
+
+            const scale = image.getBoundingClientRect().width / image.naturalWidth;
+
+            for (const { area, coords } of hotspots) {
+                area.coords = coords.map(value => Math.round(value * scale)).join(",");
+            }
+        }
+
+        image.addEventListener("load", resizeHotspots);
+        new ResizeObserver(resizeHotspots).observe(image);
+        resizeHotspots();
+    </script>
+</body>
+</html>
