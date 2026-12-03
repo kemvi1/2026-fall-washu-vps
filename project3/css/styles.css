@@ -1,0 +1,257 @@
+/* ============================================================
+   Pomodoro Plant Timer
+
+   Every screen is its design page rendered to PNG and used as the
+   background, so the artwork is the reference itself rather than a
+   rebuild of it. Controls are transparent hit areas positioned in the
+   design's own 874 x 402 coordinate space, so they track the artwork
+   at any size.
+
+   All geometry below was measured off the rendered pages with
+   tools/measure.swift, not estimated.
+   ============================================================ */
+
+/* One page unit, in CSS pixels. The stage is 874 x 402 of these, and
+   every position in the markup is written in the same units. */
+:root {
+  --unit: min(calc(100vw / 874), calc(100vh / 402));
+  --pad: 6;            /* default hit-area outset, in page units */
+  --digit-em: 0.727;   /* digit height as a share of font size; see NOTE below */
+}
+
+@supports (height: 100dvh) {
+  :root { --unit: min(calc(100vw / 874), calc(100dvh / 402)); }
+}
+
+/* Held upright, the design stays landscape and the whole stage turns
+   rather than the layout reflowing. */
+@media (orientation: portrait) {
+  :root { --unit: min(calc(100vh / 874), calc(100vw / 402)); }
+  @supports (height: 100dvh) {
+    :root { --unit: min(calc(100dvh / 874), calc(100vw / 402)); }
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: #000;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  display: grid;
+  place-items: center;
+}
+
+.stage {
+  position: relative;
+  width: calc(var(--unit) * 874);
+  height: calc(var(--unit) * 402);
+  overflow: hidden;
+}
+
+/* Held upright, the design stays landscape and the whole stage turns.
+   The stage's layout box is wider than a portrait viewport, and an
+   oversized grid item gets clamped to the start edge rather than
+   centred, so place it explicitly: put its centre on the viewport
+   centre, then rotate about that centre. A percentage translate is
+   avoided here because it resolves against the rotated axes.
+   This block must stay after the rule above so it wins on source
+   order. */
+@media (orientation: portrait) {
+  .stage {
+    position: fixed;
+    left: calc(50vw - var(--unit) * 437);
+    top: calc(50vh - var(--unit) * 201);
+    transform: rotate(90deg);
+    transform-origin: center center;
+  }
+  @supports (height: 100dvh) {
+    .stage { top: calc(50dvh - var(--unit) * 201); }
+  }
+}
+
+/* ── Screens ─────────────────────────────────────────────── */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;  /* box is exactly 874:402, so this never distorts */
+}
+
+.screen[hidden] { display: none; }
+
+/* --cover is the flat colour behind the countdown on that screen, and
+   --ink the colour its digits are printed in. Both were sampled off the
+   renders; the dark pages are not simply the light ones inverted, so
+   each carries its own pair. The selection screen's art is set from
+   js/app.js, because it also depends on which plant is centred. */
+#screen-home         { --cover: #8DDFFF; --ink: #050000; background-image: url("../assets/screens/home.png"); }
+#screen-select       { --cover: #386878; --ink: #050000; background-image: url("../assets/screens/select.png"); }
+#screen-settings     { --cover: #F7F7F7; --ink: #050000; background-image: url("../assets/screens/settings.png"); }
+#screen-garden       { --cover: #4078C8; --ink: #050000; background-image: url("../assets/screens/garden.png"); }
+#screen-grow         { --cover: #8DDFFF; --ink: #050000; background-image: url("../assets/screens/grow.png"); }
+#screen-save-plant   { --cover: #507F91; --ink: #050000; background-image: url("../assets/screens/save-plant.png"); }
+#screen-done         { --cover: #8DDFFF; --ink: #050000; background-image: url("../assets/screens/done.png"); }
+#screen-done-options { --cover: #8DDFFF; --ink: #050000; background-image: url("../assets/screens/done-options.png"); }
+
+html[data-theme="dark"] #screen-home         { --cover: #584F6D; --ink: #FFFFFF; background-image: url("../assets/screens/home-dark.png"); }
+html[data-theme="dark"] #screen-select       { --cover: #3B3548; --ink: #FFFFFF; background-image: url("../assets/screens/select-dark.png"); }
+html[data-theme="dark"] #screen-settings     { --cover: #B6B6B6; --ink: #000000; background-image: url("../assets/screens/settings-dark.png"); }
+html[data-theme="dark"] #screen-garden       { --cover: #473169; --ink: #FFFFFF; background-image: url("../assets/screens/garden-dark.png"); }
+html[data-theme="dark"] #screen-grow         { --cover: #5F5674; --ink: #FFFFFF; background-image: url("../assets/screens/grow-dark.png"); }
+html[data-theme="dark"] #screen-save-plant   { --cover: #3B3548; --ink: #93909B; background-image: url("../assets/screens/save-plant-dark.png"); }
+html[data-theme="dark"] #screen-done         { --cover: #5F5674; --ink: #FFFFFF; background-image: url("../assets/screens/done-dark.png"); }
+html[data-theme="dark"] #screen-done-options { --cover: #5F5674; --ink: #FFFFFF; background-image: url("../assets/screens/done-options-dark.png"); }
+
+/* ── Hit areas ───────────────────────────────────────────── */
+
+/* Transparent and invisible. The outset makes small controls reachable
+   on touch without moving or revealing anything on screen. */
+.hit {
+  position: absolute;
+  left:   calc(var(--unit) * (var(--x) + var(--dx, 0) - var(--pad)));
+  top:    calc(var(--unit) * (var(--y) - var(--pad)));
+  width:  calc(var(--unit) * (var(--w) + 2 * var(--pad)));
+  height: calc(var(--unit) * (var(--h) + 2 * var(--pad)));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Keyboard users get a ring; pointer users never see one, so the
+   printed design is untouched in normal use. */
+.hit:focus { outline: none; }
+.hit:focus-visible {
+  outline: calc(var(--unit) * 3) solid #050000;
+  outline-offset: calc(var(--unit) * 2);
+  border-radius: calc(var(--unit) * 4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hit { transition: none; }
+}
+
+/* ── Countdown ───────────────────────────────────────────── */
+
+/* The countdown is set from the glyphs sliced out of the supplied
+   strip, so the digits on screen are the design's own artwork rather
+   than a typeface standing in for it. Each overlay paints the local
+   flat background first, covering the printed value underneath, then
+   positions one image per glyph.
+
+   Layout numbers come from tools/verify-glyphs.swift, which fits the
+   string against the printed one and pixel-diffs the result. See
+   js/app.js for the fitted values and their measured error. */
+.countdown {
+  position: absolute;
+  left:   calc(var(--unit) * var(--cx));
+  top:    calc(var(--unit) * var(--cy));
+  width:  calc(var(--unit) * var(--cw));
+  height: calc(var(--unit) * var(--ch));
+  background: var(--cover);
+  overflow: hidden;   /* clips the sliver left of the confirmation modal */
+  pointer-events: none;
+}
+
+/* Each glyph is drawn as its sliced shape used as a mask, filled with
+   the screen's ink colour. The light pages print near-black digits and
+   the dark pages print white ones, and the same sliced artwork serves
+   both — the shape is the design's, only the fill follows the theme.
+   Behind the confirmation modal the ink is the dimmed value measured
+   off that page, so the live sliver matches the printed dimming. */
+.countdown span {
+  position: absolute;
+  display: block;
+  background-color: var(--ink);
+  -webkit-mask-image: var(--glyph);
+          mask-image: var(--glyph);
+  -webkit-mask-size: 100% 100%;
+          mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+}
+
+/* Cover rectangles come from js/app.js, which also sets these vars, so
+   the numbers live in one place. Until it has set glyphs down there is
+   nothing to cover with, and the printed value stays visible. */
+.countdown:empty { display: none; }
+
+/* The dark Settings export puts its card 3 units left of the light one
+   — same size, shifted. Measured on a scanline through the middle:
+   light x 216.00...665.00, dark x 213.00...662.00. Everything inside
+   the card moves with it; the Timer control outside it does not. The
+   two exports disagree; this follows whichever one is on screen. */
+html[data-theme="dark"] #screen-settings .hit[data-card] { --dx: -3; }
+
+/* ── Clock ───────────────────────────────────────────────── */
+
+/* Still typeset, because the strip supplies digits only and the clock
+   needs letters too. It stays hidden until a real Inter is present,
+   so the printed time shows instead of a substitute face. */
+.overlay {
+  position: absolute;
+  left:   calc(var(--unit) * var(--x));
+  top:    calc(var(--unit) * var(--y));
+  width:  calc(var(--unit) * var(--w));
+  height: calc(var(--unit) * var(--h));
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+  background: var(--cover);
+  color: #050000;
+  font-family: "Inter";
+  font-weight: 500;
+  font-size: calc(var(--unit) * var(--fs));
+  line-height: 1;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+html[data-font-ui="ready"] .overlay--ui[data-live="on"] { display: flex; }
+
+#home-clock   { --x: 700; --y: 18; --w: 141.66; --h: 19.33; --fs: 20; }
+#grow-clock   { --x: 705; --y: 20; --w: 143;    --h: 19.33; --fs: 20; }
+#select-clock { --x: 700; --y: 20; --w: 143;    --h: 19.33; --fs: 20; }
+#garden-clock { --x: 700; --y: 20; --w: 143;    --h: 19.33; --fs: 20; }
+
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/Inter-Medium.woff2") format("woff2"),
+       url("../assets/fonts/Inter-Medium.woff")  format("woff"),
+       url("../assets/fonts/Inter-Medium.ttf")   format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+
+/* ── Utilities ───────────────────────────────────────────── */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Dark mode deliberately has no visual rules: the reference set
+   contains no dark-mode pages, so no colour treatment has been
+   invented. The toggle records the preference only. */
