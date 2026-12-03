@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pomodoro Plant Timer</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <!-- ───────────────────────── Home ───────────────────────── -->
+  <section class="screen is-active" id="screen-home" data-cover="#8DDFFF" aria-label="Home">
+    <h1 class="sr-only">Pomodoro Plant Timer</h1>
+
+    <div class="countdown" id="home-duration" aria-hidden="true"></div>
+    <span class="overlay overlay--ui" id="home-clock" data-gate="ui" aria-hidden="true"></span>
+
+    <button class="hit" style="--x:22.67;--y:22.67;--w:32.67;--h:32.67" data-action="open-settings">
+      <span class="sr-only">Settings</span>
+    </button>
+
+    <button class="hit" style="--x:173;--y:239;--w:220;--h:100" data-action="start">
+      <span class="sr-only">Start focus session</span>
+    </button>
+
+    <button class="hit" style="--x:552;--y:92.67;--w:186.33;--h:51.33" data-action="open-select">
+      <span class="sr-only">Select seed</span>
+    </button>
+
+    <button class="hit" style="--x:586.67;--y:188;--w:126;--h:144" data-action="open-select">
+      <span class="sr-only">Selected seed, choose a different plant</span>
+    </button>
+
+    <button class="hit" style="--x:21;--y:323;--w:78.33;--h:54" data-action="open-garden">
+      <span class="sr-only">Garden</span>
+    </button>
+
+    <button class="hit" style="--x:774;--y:335;--w:32.67;--h:50" data-action="theme-light" aria-pressed="true" id="theme-light">
+      <span class="sr-only">Light mode</span>
+    </button>
+
+    <button class="hit" style="--x:829.33;--y:358.33;--w:17.67;--h:21" data-action="theme-dark" aria-pressed="false" id="theme-dark">
+      <span class="sr-only">Dark mode</span>
+    </button>
+  </section>
+
+  <!-- ──────────────────── Plant selection ──────────────────── -->
+  <section class="screen" id="screen-select" data-cover="#386878" aria-label="Choose a plant" hidden>
+    <span class="overlay overlay--ui" id="select-clock" data-gate="ui" aria-hidden="true"></span>
+
+    <button class="hit" style="--x:18.33;--y:24;--w:88.33;--h:29" data-action="back-home">
+      <span class="sr-only">Back to home</span>
+    </button>
+
+    <button class="hit" style="--x:33;--y:165;--w:34.67;--h:40" data-action="carousel-prev">
+      <span class="sr-only">Previous plant</span>
+    </button>
+
+    <button class="hit" style="--x:806;--y:175;--w:34.67;--h:40" data-action="carousel-next">
+      <span class="sr-only">Next plant</span>
+    </button>
+
+    <!-- Geometry unchanged. The side cards rotate the carousel the way
+         the arrows beside them do; the centre card confirms. -->
+    <button class="hit" style="--x:54;--y:71;--w:255;--h:238;--pad:0" data-action="carousel-prev" data-slot="left">
+      <span class="sr-only" data-slot-label></span>
+    </button>
+
+    <button class="hit" style="--x:313;--y:70;--w:247;--h:240;--pad:0" data-action="confirm-plant" data-slot="centre">
+      <span class="sr-only" data-slot-label></span>
+    </button>
+
+    <button class="hit" style="--x:564;--y:71;--w:255.33;--h:238;--pad:0" data-action="carousel-next" data-slot="right">
+      <span class="sr-only" data-slot-label></span>
+    </button>
+  </section>
+
+  <!-- ─────────────────────── Settings ─────────────────────── -->
+  <!-- The gear is printed inside the card but has nothing left to do now
+       that Timer returns, so it carries no hit area. -->
+  <section class="screen" id="screen-settings" data-cover="#F7F7F7" aria-label="Settings" hidden>
+    <div class="countdown" id="settings-duration" aria-hidden="true"></div>
+
+    <button class="hit" style="--x:343.67;--y:111;--w:20;--h:14.33" data-action="minutes-up" data-card>
+      <span class="sr-only">One minute more</span>
+    </button>
+
+    <button class="hit" style="--x:518.67;--y:111;--w:20;--h:14.33" data-action="seconds-up" data-card>
+      <span class="sr-only">One second more</span>
+    </button>
+
+    <button class="hit" style="--x:344.33;--y:280;--w:20;--h:14" data-action="minutes-down" data-card>
+      <span class="sr-only">One minute less</span>
+    </button>
+
+    <button class="hit" style="--x:519.33;--y:280;--w:20;--h:14" data-action="seconds-down" data-card>
+      <span class="sr-only">One second less</span>
+    </button>
+
+    <button class="hit" style="--x:395;--y:324.33;--w:91;--h:41.33" data-action="save-duration" data-card>
+      <span class="sr-only">Save this focus duration</span>
+    </button>
+
+    <button class="hit" style="--x:21.33;--y:323;--w:67;--h:53.67" data-action="discard-duration">
+      <span class="sr-only">Back without saving</span>
+    </button>
+
+    <output class="sr-only" id="duration-readout" aria-live="polite"></output>
+  </section>
+
+  <!-- ──────────────────────── Garden ──────────────────────── -->
+  <section class="screen" id="screen-garden" data-cover="#4078C8" aria-label="Garden" hidden>
+    <span class="overlay overlay--ui" id="garden-clock" data-gate="ui" aria-hidden="true"></span>
+
+    <button class="hit" style="--x:17.33;--y:20;--w:67.33;--h:54" data-action="back-home">
+      <span class="sr-only">Back to timer</span>
+    </button>
+
+    <!-- The plants in this scene are printed into the artwork, so what
+         you have collected cannot be drawn yet. Until a plant-free
+         background exists, this at least makes the collection reachable
+         rather than invisible. It adds nothing on screen. -->
+    <output class="sr-only" id="garden-readout" aria-live="polite"></output>
+  </section>
+
+  <!-- ────────────────────── Active timer ───────────────────── -->
+  <section class="screen" id="screen-grow" data-cover="#8DDFFF" aria-label="Focus session" hidden>
+    <div class="countdown" id="grow-duration" aria-hidden="true"></div>
+    <span class="overlay overlay--ui" id="grow-clock" data-gate="ui" aria-hidden="true"></span>
+
+    <button class="hit" style="--x:14.67;--y:14.67;--w:32.67;--h:32.67" data-action="open-settings">
+      <span class="sr-only">Settings</span>
+    </button>
+
+    <button class="hit" style="--x:16;--y:349;--w:75;--h:37" data-action="exit-session">
+      <span class="sr-only">Exit focus session</span>
+    </button>
+
+    <output class="sr-only" id="timer-readout" aria-live="off"></output>
+  </section>
+
+  <!-- ─────────────── Exit confirmation ─────────────── -->
+  <!-- The page already carries the dimmed timer behind its modal. The
+       session keeps running underneath, so the sliver of countdown left
+       of the modal stays live and dimmed to match. -->
+  <section class="screen" id="screen-save-plant" aria-label="Are you sure?" hidden>
+    <div class="countdown countdown--dimmed" id="save-plant-duration" aria-hidden="true"></div>
+
+    <button class="hit" style="--x:0;--y:0;--w:874;--h:402;--pad:0" data-action="dismiss-confirm">
+      <span class="sr-only">Keep the session running</span>
+    </button>
+
+    <button class="hit" style="--x:339;--y:221;--w:232;--h:38" data-action="save-plant">
+      <span class="sr-only">Save your plant and end the session</span>
+    </button>
+
+    <button class="hit" style="--x:416;--y:292;--w:75;--h:37" data-action="discard-plant">
+      <span class="sr-only">Exit and discard this plant</span>
+    </button>
+  </section>
+
+  <!-- ─────────────── Session complete ─────────────── -->
+  <!-- Both pages print 0:00, which is the only value they can show, so
+       no countdown is drawn over them. -->
+  <section class="screen" id="screen-done" aria-label="Session complete" hidden>
+    <span class="overlay overlay--ui" id="done-clock" data-gate="ui" aria-hidden="true"></span>
+  </section>
+
+  <section class="screen" id="screen-done-options" aria-label="Session complete" hidden>
+    <span class="overlay overlay--ui" id="done-options-clock" data-gate="ui" aria-hidden="true"></span>
+
+    <button class="hit" style="--x:45;--y:296;--w:212.33;--h:38.67" data-action="add-to-garden">
+      <span class="sr-only">Add this plant to the garden</span>
+    </button>
+
+    <button class="hit" style="--x:266;--y:296;--w:166;--h:38.67" data-action="more-time">
+      <span class="sr-only">More time, choose a plant for another session</span>
+    </button>
+  </section>
+
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
